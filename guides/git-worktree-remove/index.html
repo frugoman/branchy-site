@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0e1320"><link rel="icon" href="/icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@400&display=swap" rel="stylesheet"><link rel="stylesheet" href="/guides/guide.css">
+<title>How to remove a git worktree: remove vs prune, and the errors</title>
+<meta name="description" content="Delete a git worktree safely: git worktree remove vs prune, what --force deletes, whether the branch goes too, and fixes for each error git prints.">
+<link rel="canonical" href="https://branchy.frusoft.dev/guides/git-worktree-remove/">
+<meta property="og:title" content="How to remove a git worktree"><meta property="og:description" content="remove vs prune, --force, the branch, and every error message explained."><meta property="og:type" content="article"><meta property="og:url" content="https://branchy.frusoft.dev/guides/git-worktree-remove/"><meta property="og:image" content="https://branchy.frusoft.dev/icon.png"><meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to remove a git worktree: remove vs prune, and the errors","author":{"@type":"Organization","name":"Frusoft"},"publisher":{"@type":"Organization","name":"Frusoft","url":"https://frusoft.dev"},"mainEntityOfPage":"https://branchy.frusoft.dev/guides/git-worktree-remove/","datePublished":"2026-11-28"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Does git worktree remove delete the branch?","acceptedAnswer":{"@type":"Answer","text":"No. It deletes the worktree's folder and git's record of it. The branch and its commits stay. Delete the branch separately with git branch -d, or -D if it is not merged."}},
+{"@type":"Question","name":"What is the difference between git worktree remove and git worktree prune?","acceptedAnswer":{"@type":"Answer","text":"remove deletes a worktree folder and its record in one step. prune deletes only the records of worktrees whose folders are already gone, for example after you deleted a folder by hand."}},
+{"@type":"Question","name":"Does git worktree remove delete ignored files like node_modules and .env?","acceptedAnswer":{"@type":"Answer","text":"Yes. Only modified tracked files and untracked files that are not ignored make git refuse without --force. Ignored files, including .env, are deleted with the folder without a warning."}},
+{"@type":"Question","name":"Why does git say a branch is already used by a worktree after I deleted the folder?","acceptedAnswer":{"@type":"Answer","text":"Git still has a record of the worktree, and the record holds the branch. Run git worktree prune (or git worktree remove with the old path) to drop the record, and the branch is free again."}}]}</script>
+<script defer src="/analytics.js" data-mid="G-8YEB17G493"></script>
+</head><body><header><a class="brand" href="/">Branchy</a><a href="/guides/">Guides</a><a href="/#install">Install</a></header><main>
+<p class="meta" style="margin-top:40px">Guide · Updated November 2026</p>
+<h1>How to remove a git worktree: remove vs prune, and the errors</h1>
+<p class="lede">Adding worktrees is one command, and so is removing one, until git refuses, or you deleted the folder by hand and now a branch is "already used by worktree" somewhere that no longer exists. Here's the clean way to remove a worktree, what each flag really deletes, and the fix for every error you're likely to hit.</p>
+<p>Every command and message below was checked against git 2.54 on macOS. Older versions word a few messages differently, but behave the same way.</p>
+
+<h2>The short version</h2>
+<pre><code>git worktree list                      # find the path
+git worktree remove ../app-feature     # delete the folder and git's record of it
+git branch -d feature                  # optional: delete the branch too</code></pre>
+<p>Run it from any worktree of the repo, usually your main checkout. Pass the worktree's path, not its branch name.</p>
+
+<h2>What git worktree remove deletes, and what it keeps</h2>
+<ul>
+<li><b>Deleted:</b> the worktree folder and everything in it, plus git's record of the worktree (in <code>.git/worktrees/</code> of the main checkout).</li>
+<li><b>Kept:</b> the branch and every commit on it. Committed work in a worktree is never lost by removing the worktree, because commits live in the shared repository, not in the folder.</li>
+<li><b>Refused without <code>--force</code>:</b> a worktree with modified tracked files or untracked files. Git stops with <code>contains modified or untracked files, use --force to delete it</code>.</li>
+<li><b>Deleted without a warning:</b> ignored files. <code>node_modules</code>, build output and your <code>.env</code> go with the folder, even without <code>--force</code>. If that <code>.env</code> is the only copy of something, copy it out first.</li>
+</ul>
+
+<h2>Removing the branch as well</h2>
+<p>Git won't delete a branch that a worktree still holds (<code>cannot delete branch 'feature' used by worktree at ...</code>), so remove the worktree first, then the branch:</p>
+<pre><code>git worktree remove ../app-feature
+git branch -d feature     # refuses if the branch isn't merged
+git branch -D feature     # deletes it anyway; unmerged commits are then only in the reflog</code></pre>
+<p>If the branch was pushed, the remote copy stays until you delete it there too (<code>git push origin --delete feature</code>), or until your host deletes it after the pull request merges, if the repository is set to do that.</p>
+
+<h2>remove vs prune</h2>
+<p><code>git worktree remove</code> deletes a folder that still exists and its record, in one step. <code>git worktree prune</code> doesn't delete any folders: it only drops the records of worktrees whose folders are already gone. You need prune after deleting a worktree folder with Finder or <code>rm -rf</code>:</p>
+<pre><code>git worktree list          # the deleted one shows as "prunable"
+git worktree prune -n -v   # dry run: show what would be cleaned
+git worktree prune         # drop the stale records</code></pre>
+<p>Git also prunes stale records on its own when <code>git gc</code> runs, but only those older than three months by default (<code>gc.worktreePruneExpire</code>). Until then, the stale record keeps its branch locked.</p>
+
+<h2>Fixing the errors</h2>
+
+<h3>fatal: '...' contains modified or untracked files, use --force to delete it</h3>
+<p>Git is protecting work that isn't committed. Look before you force it:</p>
+<pre><code>git -C ../app-feature status --short</code></pre>
+<p>Commit or stash what you want to keep, then remove normally. If it's all disposable, <code>git worktree remove --force ../app-feature</code> deletes the folder with those changes in it. Those changes are gone; git has no copy of uncommitted work.</p>
+
+<h3>fatal: 'main' is already used by worktree at '...'</h3>
+<p>Git allows each branch in only one worktree at a time. Either the branch really is checked out in another folder (switch to that folder, or check out a different branch there), or the folder was deleted by hand and only the record is left. In the second case <code>git worktree list</code> marks it <code>prunable</code>, and <code>git worktree prune</code> frees the branch. Running <code>git worktree remove</code> with the old path also works: git 2.54 cleans up the record of a folder that's already missing.</p>
+
+<h3>fatal: '...' is a main working tree</h3>
+<p>You passed the path of the main checkout, the folder where the repository's <code>.git</code> directory lives. It can't be removed with <code>git worktree remove</code>, because the other worktrees depend on it. Check <code>git worktree list</code>: the first line is the main worktree, and the paths below it are the ones you can remove.</p>
+
+<h3>fatal: '...' is not a working tree</h3>
+<p>The path doesn't match any worktree git knows about. Usually it's a typo, a relative path from the wrong folder, or a branch name where git expected a path. Copy the exact path from <code>git worktree list</code>. If the folder is listed nowhere, it isn't a worktree of this repo (it may be a plain folder or a separate clone), and you can delete it like any other folder.</p>
+
+<h3>fatal: cannot remove a locked working tree</h3>
+<p>Someone ran <code>git worktree lock</code> on it, often for a worktree on an external drive, so that prune leaves it alone. Git prints the lock reason if one was given. Either unlock and remove:</p>
+<pre><code>git worktree unlock ../app-feature
+git worktree remove ../app-feature</code></pre>
+<p>or override the lock with a double force, <code>git worktree remove -f -f ../app-feature</code>. A single <code>-f</code> isn't enough for a locked worktree.</p>
+
+<h3>error: failed to delete '...': Permission denied</h3>
+<p>Git dropped the worktree's record but couldn't delete every file, typically read-only files inside <code>node_modules</code> or build output. The worktree no longer appears in <code>git worktree list</code>, but a partial folder is left on disk. Fix the permissions and delete what's left:</p>
+<pre><code>chmod -R u+w ../app-feature
+rm -rf ../app-feature</code></pre>
+<p>Check nothing is still running from that folder (a dev server, a file watcher, an editor) before you delete it.</p>
+
+<h2>Moved the folder instead of deleting it?</h2>
+<p>If you renamed or moved a worktree folder, it shows as <code>prunable</code> too, but don't prune it: the folder still has your work. Reconnect it instead, and it's a normal worktree again:</p>
+<pre><code>git worktree repair ../app-feature-new-location</code></pre>
+<p>Next time, <code>git worktree move</code> moves a worktree and updates git's record in one step.</p>
+
+<h2>Removing all worktrees except the main one</h2>
+<p>There's no built-in "remove all", so loop over the list. Git still refuses any worktree with uncommitted changes, so those are skipped with an error and the rest are removed:</p>
+<pre><code>git worktree list --porcelain | grep '^worktree ' | tail -n +2 | cut -d' ' -f2- |
+  while read -r wt; do git worktree remove "$wt"; done
+git worktree prune</code></pre>
+<p><code>tail -n +2</code> skips the first entry, which is always the main worktree. Run <code>git worktree list</code> afterwards to see what was kept and why.</p>
+
+<div class="cta"><p><b>Remove worktrees without the guesswork.</b> Branchy is a free macOS git client that lists every worktree of a repo in one sidebar, with its uncommitted changes. "Remove worktree…" tells you how many changes would be lost before it deletes anything, keeps the branch unless you tick "Also delete branch", and a command cleans up stale worktrees whose folders are gone. Lock and unlock are in the same menu.</p><a data-cta="download" class="btn" href="/#install">Get Branchy for Mac</a></div>
+
+<h2>FAQ</h2>
+<details><summary>Does git worktree remove delete the branch?</summary><p>No. It deletes the folder and git's record of it. The branch and its commits stay. Delete the branch separately with <code>git branch -d</code>, or <code>-D</code> if it isn't merged.</p></details>
+<details><summary>What's the difference between git worktree remove and git worktree prune?</summary><p><code>remove</code> deletes a worktree folder and its record in one step. <code>prune</code> deletes only the records of worktrees whose folders are already gone, for example after you deleted a folder by hand.</p></details>
+<details><summary>Does git worktree remove delete ignored files like node_modules and .env?</summary><p>Yes. Only modified tracked files and untracked files that aren't ignored make git refuse without <code>--force</code>. Ignored files, <code>.env</code> included, go with the folder without a warning.</p></details>
+<details><summary>Why does git say a branch is already used by a worktree after I deleted the folder?</summary><p>Git still has a record of the worktree, and the record holds the branch. Run <code>git worktree prune</code> (or <code>git worktree remove</code> with the old path) and the branch is free again.</p></details>
+<p>Related: <a href="/guides/git-worktree-multiple-branches/">Work on multiple branches at once with git worktree</a> · <a href="/guides/git-worktree-ai-coding-agents/">Git worktrees for parallel AI coding agents</a>.</p>
+</main><footer>Branchy by <a href="https://frusoft.dev">Frusoft</a> · <a href="/">Home</a> · <a href="/guides/">All guides</a> · <a href="/privacy/">Privacy</a></footer></body></html>

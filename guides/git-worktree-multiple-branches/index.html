@@ -51,7 +51,7 @@ git worktree remove ../myapp-hotfix</code></pre>
 <h2>What doesn't come along</h2>
 <ul>
 <li><b>Ignored files.</b> <code>node_modules</code>, <code>.env</code>, build output and local config exist only where they were created. Each new worktree needs its own install and copies of local config. See the <a href="/guides/git-worktree-ai-coding-agents/">gotchas guide</a> for tactics.</li>
-<li><b>Disk.</b> Source files are duplicated per worktree (history is not). For big monorepos with heavy dependencies this adds up: remove worktrees you finished with.</li>
+<li><b>Disk.</b> Source files are duplicated per worktree (history is not). For big monorepos with heavy dependencies this adds up: remove worktrees you finished with (<a href="/guides/git-worktree-remove/">how to remove a worktree, and the errors</a>).</li>
 <li><b>Submodules.</b> Support in linked worktrees has historically been rough. Test your repo before relying on it.</li>
 </ul>
 

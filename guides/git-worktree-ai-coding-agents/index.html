@@ -56,5 +56,5 @@ npm ci</code></pre>
 <details><summary>Why does each AI coding agent need its own worktree?</summary><p>Agents edit files and run builds. In one folder they overwrite each other's edits and break each other's builds. Separate worktrees isolate files, index and branch while sharing history.</p></details>
 <details><summary>Why is my new worktree missing node_modules and .env?</summary><p>Git only checks out tracked files. Ignored files exist only where they were created, so each worktree needs its own install and a copy of local config.</p></details>
 <details><summary>Can two worktrees run the same dev server?</summary><p>Not on the same port. Give each worktree its own <code>PORT</code>.</p></details>
-<p>Related: <a href="/guides/git-worktree-multiple-branches/">Work on multiple branches at once with git worktree</a>.</p>
+<p>Related: <a href="/guides/git-worktree-multiple-branches/">Work on multiple branches at once with git worktree</a> · <a href="/guides/git-worktree-remove/">How to remove a git worktree</a>.</p>
 </main><footer>Branchy by <a href="https://frusoft.dev">Frusoft</a> · <a href="/">Home</a> · <a href="/guides/">All guides</a> · <a href="/privacy/">Privacy</a></footer></body></html>
