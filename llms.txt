@@ -1,0 +1,17 @@
+# Branchy
+
+> Branchy is a free git client for the Mac that shows worktrees as stations on a line, keeps pull requests inside the app, and can write commit messages with AI. Made by Frusoft.
+
+Branchy uses your own git, so your config, credentials and hooks apply. Features: a worktree panel with ahead/behind counts and PR state, a notification inbox for review requests and comments, in-app pull request review and merge, line-level staging, one-click conflict handling, and AI commit messages via Claude, OpenAI or a local Ollama model (API keys stay in the macOS Keychain). macOS 12 or later, Apple silicon. Installable with Homebrew or a DMG.
+
+## Main pages
+- [Branchy — a git client where every branch is a line](https://branchy.frusoft.dev/): A free git client for the Mac where worktrees are stations, pull requests live in the app, and commit messages write themselves.
+
+## Guides
+- [Git worktree guides](https://branchy.frusoft.dev/guides/): Practical guides to git worktrees: work on several branches at once without stashing, run parallel AI coding agents safely, and remove worktrees cleanly.
+- [Work on multiple branches at once with git worktree](https://branchy.frusoft.dev/guides/git-worktree-multiple-branches/): Use git worktree to keep several branches checked out in separate folders: no stashing, no half-committed WIP. Commands, rules and a hotfix workflow.
+- [Git worktrees for parallel AI coding agents: setup and gotchas](https://branchy.frusoft.dev/guides/git-worktree-ai-coding-agents/): Run several AI coding agents (Claude Code, Codex, Cursor) on one repo without collisions. Worktree setup plus node_modules, .env, port and branch-lock gotchas.
+- [How to remove a git worktree: remove vs prune, and the errors](https://branchy.frusoft.dev/guides/git-worktree-remove/): Delete a git worktree safely: git worktree remove vs prune, what --force deletes, whether the branch goes too, and fixes for each error git prints.
+
+## Optional
+- [Privacy](https://branchy.frusoft.dev/privacy/): Branchy's privacy policy: the app collects nothing; this website uses anonymous analytics only if you accept.

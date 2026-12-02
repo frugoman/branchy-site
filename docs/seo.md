@@ -34,3 +34,6 @@ Not verified: search volumes. Check Search Console after indexing and pick the n
 - Layer 1: no store link (Mac app, DMG + Homebrew), so no `pt/ct` tokens. DMG download buttons and guide CTAs carry `data-cta="download"`; JSON-LD `downloadUrl` left untagged.
 - New `/privacy/` page (en) with the analytics paragraph; linked from home and guide footers; in sitemap.
 - Read data: GA4 events `cta_click`, `guide_read`.
+
+## llms.txt
+`llms.txt` at the repo root is generated from sitemap.xml (served at /llms.txt). Regenerate after each new guide: `node ~/.claude/skills/frusoft-playbook/scripts/llms-txt.mjs --dir . --host branchy.frusoft.dev --name "Branchy" --summary "<1-2 sentences>" [--about "<paragraph>"]`, then commit it.
