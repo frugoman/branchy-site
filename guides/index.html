@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0e1320"><link rel="icon" href="/icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@400&display=swap" rel="stylesheet"><link rel="stylesheet" href="/guides/guide.css">
 <title>Git worktree guides | Branchy</title>
-<meta name="description" content="Practical guides to git worktrees: work on several branches at once without stashing, run parallel AI coding agents safely, and remove worktrees cleanly.">
+<meta name="description" content="Practical git worktree guides: branches side by side without stashing, parallel AI coding agents, removing worktrees, and the already used by worktree error.">
 <link rel="canonical" href="https://branchy.frusoft.dev/guides/">
 <meta property="og:title" content="Git worktree guides | Branchy"><meta property="og:type" content="website"><meta property="og:url" content="https://branchy.frusoft.dev/guides/"><meta property="og:image" content="https://branchy.frusoft.dev/icon.png"><meta name="twitter:card" content="summary">
 <script defer src="/analytics.js" data-mid="G-8YEB17G493"></script>
@@ -13,4 +13,6 @@
 <p>Why agents need their own checkout, and the gotchas nobody lists: node_modules, .env files, ports and the one-branch lock.</p>
 <h2><a href="/guides/git-worktree-remove/">How to remove a git worktree: remove vs prune, and the errors</a></h2>
 <p>What remove deletes and keeps, when you need prune, and the fix for each error: modified files, "already used by worktree", locked and main worktrees.</p>
+<h2><a href="/guides/branch-already-used-by-worktree/">Fix "fatal: branch is already used by worktree" in git</a></h2>
+<p>Find the worktree that holds the branch, then the right fix: prune a deleted folder, merge origin/main instead of checking out main, detach, or free the branch.</p>
 </main><footer>Branchy by <a href="https://frusoft.dev">Frusoft</a> · <a href="/">Home</a> · <a href="/guides/">All guides</a> · <a href="/privacy/">Privacy</a></footer></body></html>

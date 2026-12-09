@@ -8,10 +8,11 @@ Branchy uses your own git, so your config, credentials and hooks apply. Features
 - [Branchy — a git client where every branch is a line](https://branchy.frusoft.dev/): A free git client for the Mac where worktrees are stations, pull requests live in the app, and commit messages write themselves.
 
 ## Guides
-- [Git worktree guides](https://branchy.frusoft.dev/guides/): Practical guides to git worktrees: work on several branches at once without stashing, run parallel AI coding agents safely, and remove worktrees cleanly.
+- [Git worktree guides](https://branchy.frusoft.dev/guides/): Practical git worktree guides: branches side by side without stashing, parallel AI coding agents, removing worktrees, and the already used by worktree error.
 - [Work on multiple branches at once with git worktree](https://branchy.frusoft.dev/guides/git-worktree-multiple-branches/): Use git worktree to keep several branches checked out in separate folders: no stashing, no half-committed WIP. Commands, rules and a hotfix workflow.
 - [Git worktrees for parallel AI coding agents: setup and gotchas](https://branchy.frusoft.dev/guides/git-worktree-ai-coding-agents/): Run several AI coding agents (Claude Code, Codex, Cursor) on one repo without collisions. Worktree setup plus node_modules, .env, port and branch-lock gotchas.
 - [How to remove a git worktree: remove vs prune, and the errors](https://branchy.frusoft.dev/guides/git-worktree-remove/): Delete a git worktree safely: git worktree remove vs prune, what --force deletes, whether the branch goes too, and fixes for each error git prints.
+- [Fix "fatal: branch is already used by worktree" in git](https://branchy.frusoft.dev/guides/branch-already-used-by-worktree/): Why git says a branch is already used by worktree, how to find that worktree, and the fix for each case: prune, detach, merge origin/main, or free the branch.
 
 ## Optional
 - [Privacy](https://branchy.frusoft.dev/privacy/): Branchy's privacy policy: the app collects nothing; this website uses anonymous analytics only if you accept.

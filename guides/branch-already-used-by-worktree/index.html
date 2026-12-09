@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0e1320"><link rel="icon" href="/icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@400&display=swap" rel="stylesheet"><link rel="stylesheet" href="/guides/guide.css">
+<title>Fix "fatal: branch is already used by worktree" in git</title>
+<meta name="description" content="Why git says a branch is already used by worktree, how to find that worktree, and the fix for each case: prune, detach, merge origin/main, or free the branch.">
+<link rel="canonical" href="https://branchy.frusoft.dev/guides/branch-already-used-by-worktree/">
+<meta property="og:title" content="Fix &quot;branch is already used by worktree&quot; in git"><meta property="og:description" content="What the error means, how to find the worktree that holds the branch, and the right fix for each case."><meta property="og:type" content="article"><meta property="og:url" content="https://branchy.frusoft.dev/guides/branch-already-used-by-worktree/"><meta property="og:image" content="https://branchy.frusoft.dev/icon.png"><meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Fix \"fatal: branch is already used by worktree\" in git","author":{"@type":"Organization","name":"Frusoft"},"publisher":{"@type":"Organization","name":"Frusoft","url":"https://frusoft.dev"},"mainEntityOfPage":"https://branchy.frusoft.dev/guides/branch-already-used-by-worktree/","datePublished":"2026-12-10"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What does \"fatal: 'main' is already used by worktree\" mean?","acceptedAnswer":{"@type":"Answer","text":"Git lets a branch be checked out in only one worktree at a time. Another worktree of the same repository, at the path in the message, has that branch checked out (or is in the middle of a rebase or bisect on it), so git refuses to check it out a second time."}},
+{"@type":"Question","name":"How do I fix \"already used by worktree\" after deleting the worktree folder?","acceptedAnswer":{"@type":"Answer","text":"Git still has a record of the deleted worktree, and the record holds the branch. git worktree list marks it prunable. Run git worktree prune and the branch is free again."}},
+{"@type":"Question","name":"How do I update main when main is checked out in another worktree?","acceptedAnswer":{"@type":"Answer","text":"You don't need to check out main. Run git fetch origin, then git merge origin/main or git rebase origin/main in your feature worktree. To start a new branch from main, use git switch -c new-branch origin/main."}},
+{"@type":"Question","name":"Can I check out the same branch in two worktrees?","acceptedAnswer":{"@type":"Answer","text":"Only by forcing it: git checkout --ignore-other-worktrees or git worktree add -f. Git allows it, but the other worktree's files then fall out of sync whenever you commit, so prefer a detached HEAD (git switch --detach main) for a read-only look."}},
+{"@type":"Question","name":"Why does git branch -D say the branch is used by a worktree?","acceptedAnswer":{"@type":"Answer","text":"The same rule protects the branch from being deleted or force-moved while a worktree has it checked out. Remove that worktree (git worktree remove <path>) or switch it to another branch first, then delete the branch."}}]}</script>
+<script defer src="/analytics.js" data-mid="G-8YEB17G493"></script>
+</head><body><header><a class="brand" href="/">Branchy</a><a href="/guides/">Guides</a><a href="/#install">Install</a></header><main>
+<p class="meta" style="margin-top:40px">Guide · Updated December 2026</p>
+<h1>Fix "fatal: branch is already used by worktree" in git</h1>
+<p class="lede">Git lets a branch be checked out in only one worktree at a time. When you try to check it out somewhere else, git stops and tells you where it already lives. The fix depends on why the other worktree has it: it's in use, it's in the middle of something, or it's a leftover record of a folder you already deleted.</p>
+<p>The error looks like this, from <code>git checkout</code>, <code>git switch</code>, <code>git worktree add</code> or <code>git rebase main feature</code>:</p>
+<pre><code>fatal: 'main' is already used by worktree at '/Users/you/code/app'</code></pre>
+<p>Older versions of git print <code>is already checked out at</code> instead. Same rule, same fixes. Everything below was checked against git 2.54 on macOS.</p>
+
+<h2>Step 1: find the worktree that holds the branch</h2>
+<p>The path in the message is the answer, but <code>git worktree list</code> shows the whole picture, from any worktree of the repo:</p>
+<pre><code>$ git worktree list
+/Users/you/code/app                       ec0dbb8 [main]
+/Users/you/code/app-feature               13e0c7f [feature]
+/Users/you/code/app-old                   904aff1 [hotfix] prunable</code></pre>
+<p>The first line is always the main checkout (the folder with the real <code>.git</code> directory). The branch in brackets is what each worktree has checked out. <code>prunable</code> means the folder is gone and only git's record is left. Now pick the case that matches.</p>
+
+<h2>Case 1: the folder is gone (the worktree shows as prunable)</h2>
+<p>You deleted the worktree folder with Finder or <code>rm -rf</code> instead of <code>git worktree remove</code>. Git keeps a record of every worktree in the main checkout's <code>.git/worktrees/</code>, and that record still holds the branch. Drop the stale records:</p>
+<pre><code>git worktree prune -n -v   # dry run: lists what would be cleaned
+git worktree prune         # frees the branch</code></pre>
+<p>If the folder wasn't deleted but moved or renamed, don't prune: it still has your work. Run <code>git worktree repair &lt;new-path&gt;</code> from inside it, or with its new path, and git reconnects it. More on cleaning up in <a href="/guides/git-worktree-remove/">How to remove a git worktree</a>.</p>
+
+<h2>Case 2: you only wanted main to update your branch or start a new one</h2>
+<p>This is the most common way to hit the error: you're in a feature worktree and type <code>git checkout main</code> to pull, merge or branch off it, but main is checked out in your main folder. You don't need main checked out for any of those:</p>
+<pre><code>git fetch origin
+git merge origin/main              # or: git rebase origin/main
+git switch -c new-idea origin/main # new branch from the latest main, no checkout of main needed</code></pre>
+<p>New worktrees work the same way. <code>git worktree add -b new-idea ../app-new-idea main</code> is fine, because main is only the starting point there, not checked out.</p>
+<p>One related refusal: <code>git fetch origin main:main</code> fails with <code>refusing to fetch into branch 'refs/heads/main' checked out at '...'</code> when main is checked out in another worktree. Update it from that worktree with <code>git pull</code>, or just use <code>origin/main</code> as above.</p>
+
+<h2>Case 3: you just want to look at the branch</h2>
+<p>To run or read the code on main without taking the branch, check out its commit instead of the branch. That's a detached HEAD, and no branch is locked:</p>
+<pre><code>git switch --detach main</code></pre>
+<p>Commits you make on a detached HEAD don't belong to any branch, so create one (<code>git switch -c my-fix</code>) before you commit anything you want to keep.</p>
+
+<h2>Case 4: you really need the branch here</h2>
+<p>Free it in the other worktree first. Go there and switch it to something else, or remove that worktree if you're done with it:</p>
+<pre><code>git -C ../app-feature switch --detach   # the other worktree lets go of the branch
+git switch feature                     # now it works here
+
+# or, if you're done with that worktree:
+git worktree remove ../app-feature</code></pre>
+<p><code>git worktree remove</code> keeps the branch and its commits; it deletes the folder and refuses if there are uncommitted changes.</p>
+
+<h2>Case 5: the other worktree is mid-rebase or mid-bisect</h2>
+<p>A worktree that's in the middle of <code>git rebase</code> or <code>git bisect</code> holds the branch it started from, even though its HEAD is detached at that moment, and even though <code>git worktree list</code> may not show the branch name. Go to that worktree and finish or abort:</p>
+<pre><code>cd ../app-feature
+git status            # says "rebase in progress" or "You are currently bisecting"
+git rebase --abort    # or: git rebase --continue
+git bisect reset</code></pre>
+
+<h2>"already used by worktree at .../.claude/worktrees/..."</h2>
+<p>If the path points into a <code>.claude/worktrees/</code> folder (or another tool's worktree folder), an AI coding agent such as Claude Code created that worktree to work on the branch in isolation. Treat it like any other worktree: if the agent session is finished and its work is committed or merged, <code>git worktree remove</code> that path; if it's still running, leave the branch to it and use case 2 or 3 instead. See <a href="/guides/git-worktree-ai-coding-agents/">Git worktrees for parallel AI coding agents</a> for the setup that avoids these clashes.</p>
+
+<h2>Forcing it (and why you usually shouldn't)</h2>
+<p>Git can be told to ignore the rule:</p>
+<pre><code>git checkout --ignore-other-worktrees main   # also works with git switch
+git worktree add -f ../app-main-2 main</code></pre>
+<p>Both work, and you end up with the same branch in two folders. The catch: a commit in one folder moves the branch, but the other folder's files and index stay where they were, so its <code>git status</code> suddenly shows your new commit as changes to undo. That's the confusion the rule exists to prevent. A detached HEAD (case 3) gives you the same read-only view without it.</p>
+
+<h2>The same rule behind other errors</h2>
+<p>The one-branch-one-worktree lock also protects the branch from being moved or deleted under another worktree:</p>
+<ul>
+<li><code>error: cannot delete branch 'feature' used by worktree at '...'</code> from <code>git branch -d/-D</code>: remove or switch that worktree first, then delete the branch.</li>
+<li><code>fatal: cannot force update the branch 'feature' used by worktree at '...'</code> from <code>git branch -f</code>: same fix.</li>
+</ul>
+<p>Renaming is allowed: <code>git branch -m feature feature-v2</code> works and the other worktree follows the new name.</p>
+
+<div class="cta"><p><b>See which worktree has which branch, all the time.</b> Branchy is a free macOS git client that lists every worktree of a repo in its sidebar with the branch it has checked out, marks worktrees whose folder is missing, and cleans up stale ones from the command palette ("Clean up stale worktrees"). Each worktree opens in your editor or terminal from its menu.</p><a data-cta="download" class="btn" href="/#install">Get Branchy for Mac</a></div>
+
+<h2>FAQ</h2>
+<details><summary>What does "fatal: 'main' is already used by worktree" mean?</summary><p>Git lets a branch be checked out in only one worktree at a time. Another worktree of the same repository, at the path in the message, has that branch checked out (or is in the middle of a rebase or bisect on it), so git refuses to check it out a second time.</p></details>
+<details><summary>How do I fix "already used by worktree" after deleting the worktree folder?</summary><p>Git still has a record of the deleted worktree, and the record holds the branch. <code>git worktree list</code> marks it <code>prunable</code>. Run <code>git worktree prune</code> and the branch is free again.</p></details>
+<details><summary>How do I update main when main is checked out in another worktree?</summary><p>You don't need to check out main. Run <code>git fetch origin</code>, then <code>git merge origin/main</code> or <code>git rebase origin/main</code> in your feature worktree. To start a new branch from main, use <code>git switch -c new-branch origin/main</code>.</p></details>
+<details><summary>Can I check out the same branch in two worktrees?</summary><p>Only by forcing it: <code>git checkout --ignore-other-worktrees</code> or <code>git worktree add -f</code>. Git allows it, but the other worktree's files then fall out of sync whenever you commit, so prefer a detached HEAD (<code>git switch --detach main</code>) for a read-only look.</p></details>
+<details><summary>Why does git branch -D say the branch is used by a worktree?</summary><p>The same rule protects the branch from being deleted or force-moved while a worktree has it checked out. Remove that worktree (<code>git worktree remove &lt;path&gt;</code>) or switch it to another branch first, then delete the branch.</p></details>
+<p>Related: <a href="/guides/git-worktree-multiple-branches/">Work on multiple branches at once with git worktree</a> · <a href="/guides/git-worktree-remove/">How to remove a git worktree</a> · <a href="/guides/git-worktree-ai-coding-agents/">Git worktrees for parallel AI coding agents</a>.</p>
+</main><footer>Branchy by <a href="https://frusoft.dev">Frusoft</a> · <a href="/">Home</a> · <a href="/guides/">All guides</a> · <a href="/privacy/">Privacy</a></footer></body></html>

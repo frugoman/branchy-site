@@ -20,6 +20,7 @@ Head terms ("best git GUI Mac", "git client mac") are dominated by Tower/Fork/Gi
 9. Generate commit messages with AI (Ollama local option)
 10. Git GUI for Mac with worktree support (comparison; needs fact-checking of rivals)
 11. **How to remove a git worktree (remove vs prune, errors)** — published 2026-11-28 (`/guides/git-worktree-remove/`), weekly auto-guide. Source: keyword-ideas (seeds now in `seo-seeds.json`), the largest autocomplete cluster ("git worktree remove example", "how to delete a git worktree", "remove vs prune", "is not a working tree", "is a main working tree"). Every command and error message verified against git 2.54. Covers part of #4 ("already used by worktree" after deleting a folder); a dedicated guide for that error is still open.
+12. **Fix "fatal: branch is already used by worktree"** — published 2026-12-10 (`/guides/branch-already-used-by-worktree/`), weekly auto-guide. Closes #4. Source: keyword-ideas, the "already used by worktree" cluster (e.g. "is already used by worktree at claude", "fatal main is already used by worktree at", "git checkout already used by worktree"). Every command and message verified against git 2.54 (rebase/bisect hold the branch, --ignore-other-worktrees, worktree add -f, fetch refusal, branch -D/-f errors, branch -m allowed, worktree repair).
 
 Not verified: search volumes. Check Search Console after indexing and pick the next guide from `gsc-report.mjs opps`.
 
